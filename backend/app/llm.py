@@ -87,6 +87,7 @@ def _is_timeout(error: Exception) -> bool:
 
 
 def get_llm_provider() -> LLMProvider:
+    """Select and configure the provider named by LLM_PROVIDER."""
     provider = os.getenv("LLM_PROVIDER", "cohere").strip().lower()
     if provider == "cohere":
         api_key = os.getenv("COHERE_API_KEY", "").strip()

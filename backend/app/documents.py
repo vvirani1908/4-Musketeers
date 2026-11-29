@@ -66,6 +66,7 @@ def document_path(document: Document) -> Path:
 
 
 def file_sha256(path: Path) -> str:
+    """Hash a stored PDF in chunks so duplicate checks do not load it all at once."""
     digest = hashlib.sha256()
     with path.open("rb") as stored_file:
         while chunk := stored_file.read(CHUNK_SIZE):
@@ -74,7 +75,11 @@ def file_sha256(path: Path) -> str:
 
 
 def find_duplicate_document(db: Session, content_hash: str) -> Document | None:
-    """Find an existing document with identical stored PDF bytes."""
+    """Find an existing document with identical stored PDF bytes.
+
+    The current local dataset is small, so scanning stored files avoids adding a
+    schema migration solely to persist a content hash.
+    """
     for document in db.scalars(select(Document)):
         path = document_path(document)
         if path.is_file() and file_sha256(path) == content_hash:
@@ -192,7 +197,7 @@ def semantic_search(
     _: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[SearchResult]:
-    """Return the closest indexed chunks for an authenticated user."""
+    """Return exact cosine-ranked matches from indexed chunks above the threshold."""
     query_embedding = get_embedding_model().encode([q], normalize_embeddings=True)[0].tolist()
     distance = DocumentChunk.embedding.cosine_distance(query_embedding)
     rows = db.execute(
