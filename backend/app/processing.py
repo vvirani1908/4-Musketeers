@@ -40,7 +40,10 @@ def chunk_pages(
     chunk_words: int = CHUNK_WORDS,
     overlap_words: int = CHUNK_OVERLAP_WORDS,
 ) -> list[tuple[int, str]]:
-    """Split page text into overlapping word chunks, preserving the source page."""
+    """Split page text into overlapping word chunks, preserving the source page.
+
+    Overlap keeps context spanning a chunk boundary available to retrieval.
+    """
     if chunk_words <= overlap_words:
         raise ValueError("chunk_words must be greater than overlap_words")
     chunks: list[tuple[int, str]] = []
@@ -80,7 +83,11 @@ def index_document(db: Session, document: Document, path: Path) -> int:
 
 
 def _index_document(db: Session, document: Document, path: Path) -> int:
-    """Extract, embed, and atomically replace a document's chunks."""
+    """Extract, embed, and atomically replace a document's chunks.
+
+    The delete, insert, status update, and commit occur in one transaction so
+    a failed replacement leaves a previously committed chunk set intact.
+    """
     chunks = chunk_pages(extract_pdf_pages(path))
     texts = [content for _, content in chunks]
     embeddings = get_embedding_model().encode(
@@ -104,6 +111,7 @@ def _index_document(db: Session, document: Document, path: Path) -> int:
 
 
 def mark_processing_failed(db: Session, document: Document, error: Exception) -> None:
+    """Record failure state after rolling back any unfinished indexing transaction."""
     db.rollback()
     document = db.get(Document, document.id)
     if document is not None:
@@ -113,6 +121,7 @@ def mark_processing_failed(db: Session, document: Document, error: Exception) ->
 
 
 def _persist_background_failure(document_id: int, session_factory, engine, error: Exception) -> None:
+    """Use a new session to persist failures after the worker session is unusable."""
     try:
         with session_factory(bind=engine) as db:
             document = db.get(Document, document_id)

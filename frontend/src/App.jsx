@@ -203,6 +203,7 @@ function App() {
     event.preventDefault()
     if (!selectedFiles.length || isUploading) return
     const uploadForm = event.currentTarget
+    // Keep successful and duplicate entries visible, but retry only unresolved files.
     const filesToUpload = getRetryableUploads(selectedFiles)
     if (!filesToUpload.length) {
       setDocumentMessage('All selected files have already been uploaded successfully.')

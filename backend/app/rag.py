@@ -38,7 +38,7 @@ def _minimum_similarity() -> float:
 
 
 def _cited_source_ids(answer: str) -> set[str]:
-    """Return each source ID referenced inside individual or grouped citations."""
+    """Return source IDs referenced inside individual or grouped answer citations."""
     return {
         f"source-{number}"
         for group in SOURCE_REFERENCE_GROUP_PATTERN.findall(answer)
@@ -67,6 +67,8 @@ def ask_question(
         .limit(_limit())
     ).all()
 
+    # Assign stable source IDs in retrieval order so the model's citations map
+    # back to the exact document chunk returned in the API response.
     context: list[tuple[str, Document, DocumentChunk, float]] = []
     for document, chunk, row_distance in rows:
         similarity = max(0.0, min(1.0, 1.0 - float(row_distance)))

@@ -32,6 +32,7 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     """Return the matching user, or None for invalid credentials."""
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
+        # Verify against a fixed hash so unknown emails take a comparable path.
         password_hash.verify(password, dummy_password_hash)
         return None
     if not verify_password(password, user.password_hash):
@@ -88,7 +89,9 @@ def get_current_user(
 
 def require_roles(*allowed_roles: UserRole) -> Callable:
     """Build a dependency that allows only users with one of the given roles."""
+
     def role_dependency(current_user: User = Depends(get_current_user)) -> User:
+        """Allow the request only when the authenticated user's role is permitted."""
         if current_user.role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
