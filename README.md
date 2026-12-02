@@ -158,12 +158,13 @@ Expected response:
 
 - Admins can upload one or more PDFs, monitor indexing status, download documents, retry failed indexing, and delete documents.
 - Admins can use the styled PDF picker to review selected filenames before uploading, select visible documents with checkboxes, and delete selected documents after confirmation. Bulk deletion uses the existing per-document delete API and reports partial failures.
-- The document list can be filtered by filename and sorted by newest or filename. These controls affect only the displayed list, not Semantic Search.
+- The library summary shows total, indexed, processing, and failed document counts. The document list can be filtered by filename and processing status, then sorted by newest or filename. These controls affect only the displayed list, not Semantic Search.
 - Employees can list and download documents, use Semantic Search, and use Ask AI. They cannot upload, retry indexing, or delete documents.
 - PDFs must remain within the existing 10 MB per-file limit. Uploaded documents are retained when indexing fails so an admin can retry them.
 - An expired or invalid session shows a re-login message and clears account-specific state. Temporary backend or provider connectivity errors do not log the user out.
 - Ask AI source entries marked `Retrieved` are relevant context returned by retrieval, not proof that the generated answer used them. Entries marked `Cited` correspond to explicit `[source-N]` references in the answer.
 - Ask AI source entries can be opened through the authorized download endpoint; when a page number is available, the frontend requests the PDF and opens a temporary browser blob URL with a page fragment. Browser PDF viewers may not honor page fragments uniformly.
+- Ask AI answers can be copied with their source references for convenient use outside the portal.
 - Semantic Search results can also open the matched PDF through the authorized download endpoint and request the matching page when one is available.
 - Duplicate detection scans existing stored PDFs on each upload, which is suitable for the current small local dataset. It does not automatically remove duplicate records that already exist.
 
