@@ -164,6 +164,7 @@ Expected response:
 - An expired or invalid session shows a re-login message and clears account-specific state. Temporary backend or provider connectivity errors do not log the user out.
 - Ask AI source entries marked `Retrieved` are relevant context returned by retrieval, not proof that the generated answer used them. Entries marked `Cited` correspond to explicit `[source-N]` references in the answer.
 - Ask AI source entries can be opened through the authorized download endpoint; when a page number is available, the frontend requests the PDF and opens a temporary browser blob URL with a page fragment. Browser PDF viewers may not honor page fragments uniformly.
+- Semantic Search results can also open the matched PDF through the authorized download endpoint and request the matching page when one is available.
 - Duplicate detection scans existing stored PDFs on each upload, which is suitable for the current small local dataset. It does not automatically remove duplicate records that already exist.
 
 ## Demonstration walkthrough

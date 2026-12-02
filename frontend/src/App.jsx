@@ -646,8 +646,20 @@ function App() {
                 <h3>Search results</h3>
                 {searchResults.map((result) => (
                   <article key={`${result.document_id}-${result.page_number}-${result.snippet}`} className="search-result">
-                    <strong>{result.title}</strong>
-                    <small>{result.page_number ? `Page ${result.page_number} · ` : ''}{Math.round(result.similarity * 100)}% match</small>
+                    <div className="search-result-heading">
+                      <div>
+                        <strong>{result.title}</strong>
+                        <small>{result.page_number ? `Page ${result.page_number} · ` : ''}{Math.round(result.similarity * 100)}% match</small>
+                      </div>
+                      <button
+                        type="button"
+                        className="secondary-button search-result-open"
+                        onClick={() => handleOpenSource(result)}
+                        disabled={openingSourceId === `${result.document_id}-${result.page_number || 'document'}`}
+                      >
+                        {openingSourceId === `${result.document_id}-${result.page_number || 'document'}` ? 'Opening…' : 'Open document'}
+                      </button>
+                    </div>
                     <details>
                       <summary>View context</summary>
                       <p>{result.snippet}</p>
